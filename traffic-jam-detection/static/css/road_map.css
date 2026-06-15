@@ -1,0 +1,27 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: sans-serif;
+  background: #f0f2f5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+h1 {
+  width: 60%;
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  background: #1a1a2e;
+  color: #fff;
+  border-radius: 8px 8px 0 0;
+}
+
+#map {
+  width: 60%;
+  height: 60vh;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}

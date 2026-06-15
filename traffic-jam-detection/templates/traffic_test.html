@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Traffic API Tester</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --panel: #12121a;
+      --border: #2a2a3a;
+      --accent: #00ff9d;
+      --accent2: #ff6b35;
+      --text: #e0e0f0;
+      --muted: #666680;
+      --success: #00ff9d;
+      --error: #ff4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+      border-left: 3px solid var(--accent);
+      padding-left: 1.2rem;
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    header p {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      max-width: 1200px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+
+    .panel-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin: 1.2rem 0 0.6rem;
+    }
+
+    .field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0.5rem 0.7rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    select option { background: var(--panel); }
+
+    .url-bar {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .url-bar input {
+      flex: 1;
+      font-size: 0.72rem;
+    }
+
+    .btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 4px;
+      color: #000;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.5rem 1.2rem;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { opacity: 0.85; }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+
+    .actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Response panel */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      min-height: 1.5rem;
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 3px;
+      display: none;
+    }
+
+    .status-badge.ok { background: #00ff9d22; color: var(--success); border: 1px solid var(--success); display: inline-block; }
+    .status-badge.err { background: #ff444422; color: var(--error); border: 1px solid var(--error); display: inline-block; }
+
+    .status-time {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .response-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.72rem;
+      line-height: 1.6;
+      min-height: 200px;
+      overflow-y: auto;
+      padding: 1rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--muted);
+    }
+
+    .response-box.has-content { color: var(--text); }
+
+    .payload-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.7rem;
+      line-height: 1.6;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 0.8rem;
+      white-space: pre-wrap;
+      color: #888;
+      margin-top: 1rem;
+    }
+
+    .spinner {
+      width: 12px; height: 12px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .key { color: #79b8ff; }
+    .str { color: #9ecbff; }
+    .num { color: #f8c555; }
+    .bool { color: #f97583; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Traffic API Tester</h1>
+  <p>POST /api/traffic/collect — 교통 데이터 수집 엔드포인트</p>
+</header>
+
+<div class="layout">
+
+  <!-- 입력 폼 -->
+  <div class="panel">
+    <div class="panel-title">Request Builder</div>
+
+    <div class="url-bar">
+      <input type="text" id="url" value="http://localhost:5000/api/traffic/collect">
+      <button class="btn" onclick="sendRequest()">POST</button>
+    </div>
+
+    <!-- 기본 정보 -->
+    <div class="section-label">기본 정보</div>
+    <div class="field-group">
+      <div class="field">
+        <label>timestamp</label>
+        <input type="text" id="timestamp" value="">
+      </div>
+      <div class="field">
+        <label>road_id</label>
+        <input type="text" id="road_id" value="road_001">
+      </div>
+      <div class="field full">
+        <label>road_name</label>
+        <input type="text" id="road_name" value="경부고속도로">
+      </div>
+      <div class="field">
+        <label>district</label>
+        <input type="text" id="district" value="서초구">
+      </div>
+    </div>
+
+    <!-- 교통 상태 -->
+    <div class="section-label">traffic_status</div>
+    <div class="field-group">
+      <div class="field">
+        <label>speed (km/h)</label>
+        <input type="number" id="speed" value="45.5">
+      </div>
+      <div class="field">
+        <label>travel_time (분)</label>
+        <input type="number" id="travel_time" value="12.3">
+      </div>
+      <div class="field">
+        <label>congestion_level (0~3)</label>
+        <input type="number" id="congestion_level" value="2" min="0" max="3">
+      </div>
+      <div class="field">
+        <label>traffic_volume</label>
+        <input type="number" id="traffic_volume" value="1200">
+      </div>
+    </div>
+
+    <!-- 위치 -->
+    <div class="section-label">location</div>
+    <div class="field-group">
+      <div class="field">
+        <label>lat</label>
+        <input type="number" id="lat" value="37.5665" step="0.0001">
+      </div>
+      <div class="field">
+        <label>lon</label>
+        <input type="number" id="lon" value="126.9780" step="0.0001">
+      </div>
+    </div>
+
+    <!-- 날씨 -->
+    <div class="section-label">weather</div>
+    <div class="field-group">
+      <div class="field">
+        <label>status</label>
+        <select id="weather_status">
+          <option value="맑음">맑음</option>
+          <option value="흐림">흐림</option>
+          <option value="비">비</option>
+          <option value="눈">눈</option>
+          <option value="안개">안개</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>precipitation (mm)</label>
+        <input type="number" id="precipitation" value="0.0" step="0.1">
+      </div>
+      <div class="field">
+        <label>temperature (°C)</label>
+        <input type="number" id="temperature" value="22.5" step="0.1">
+      </div>
+    </div>
+
+    <!-- 메타데이터 -->
+    <div class="section-label">metadata</div>
+    <div class="field-group">
+      <div class="field">
+        <label>data_source</label>
+        <input type="text" id="data_source" value="TOPIS">
+      </div>
+      <div class="field">
+        <label>collection_cycle</label>
+        <input type="text" id="collection_cycle" value="5min">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="resetForm()">초기화</button>
+      <button class="btn btn-secondary" onclick="randomize()">랜덤 데이터</button>
+    </div>
+  </div>
+
+  <!-- 응답 -->
+  <div class="panel">
+    <div class="panel-title">Response</div>
+
+    <div class="status-bar">
+      <div class="spinner" id="spinner"></div>
+      <span class="status-badge" id="status-badge"></span>
+      <span class="status-time" id="status-time"></span>
+    </div>
+
+    <div class="response-box" id="response">요청을 보내면 응답이 여기 표시됩니다.</div>
+
+    <div class="section-label" style="margin-top:1.2rem">Payload Preview</div>
+    <div class="payload-box" id="payload">폼을 수정하면 자동으로 업데이트됩니다.</div>
+  </div>
+
+</div>
+
+<script>
+  // 현재 시간으로 timestamp 초기화
+  document.getElementById('timestamp').value = new Date().toISOString();
+
+  // 폼 변경시 payload 미리보기 업데이트
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', updatePayload);
+  });
+
+  function buildPayload() {
+    return {
+      timestamp: document.getElementById('timestamp').value,
+      road_id: document.getElementById('road_id').value,
+      road_name: document.getElementById('road_name').value,
+      traffic_status: {
+        speed: parseFloat(document.getElementById('speed').value),
+        travel_time: parseFloat(document.getElementById('travel_time').value),
+        traffic_volume: parseInt(document.getElementById('traffic_volume').value)
+      },
+      location: {
+        lat: parseFloat(document.getElementById('lat').value),
+        lon: parseFloat(document.getElementById('lon').value)
+      },
+      weather: {
+        status: document.getElementById('weather_status').value,
+        precipitation: parseFloat(document.getElementById('precipitation').value),
+        temperature: parseFloat(document.getElementById('temperature').value)
+      },
+      metadata: {
+        data_source: document.getElementById('data_source').value,
+        collection_cycle: document.getElementById('collection_cycle').value
+      }
+    };
+  }
+
+  function syntaxHighlight(json) {
+    return JSON.stringify(json, null, 2)
+      .replace(/(".*?")\s*:/g, '<span class="key">$1</span>:')
+      .replace(/:\s*(".*?")/g, ': <span class="str">$1</span>')
+      .replace(/:\s*(\d+\.?\d*)/g, ': <span class="num">$1</span>')
+      .replace(/:\s*(true|false)/g, ': <span class="bool">$1</span>');
+  }
+
+  function updatePayload() {
+    const payload = buildPayload();
+    document.getElementById('payload').innerHTML = syntaxHighlight(payload);
+  }
+
+  async function sendRequest() {
+    const url = document.getElementById('url').value;
+    const payload = buildPayload();
+
+    // UI 상태
+    document.getElementById('spinner').style.display = 'block';
+    document.getElementById('status-badge').className = 'status-badge';
+    document.getElementById('status-time').textContent = '';
+    document.getElementById('response').textContent = '요청 중...';
+    document.getElementById('response').className = 'response-box';
+
+    const start = Date.now();
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const elapsed = Date.now() - start;
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = text; }
+
+      const badge = document.getElementById('status-badge');
+      badge.textContent = `${res.status} ${res.statusText}`;
+      badge.className = `status-badge ${res.ok ? 'ok' : 'err'}`;
+
+      document.getElementById('status-time').textContent = `${elapsed}ms`;
+
+      const box = document.getElementById('response');
+      box.className = 'response-box has-content';
+      box.innerHTML = typeof data === 'object' ? syntaxHighlight(data) : data;
+
+    } catch (err) {
+      const badge = document.getElementById('status-badge');
+      badge.textContent = 'NETWORK ERROR';
+      badge.className = 'status-badge err';
+      document.getElementById('response').textContent = err.message;
+    } finally {
+      document.getElementById('spinner').style.display = 'none';
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('timestamp').value = new Date().toISOString();
+    document.getElementById('road_id').value = 'road_001';
+    document.getElementById('road_name').value = '경부고속도로';
+    document.getElementById('district').value = '서초구';
+    document.getElementById('speed').value = '45.5';
+    document.getElementById('travel_time').value = '12.3';
+    document.getElementById('congestion_level').value = '2';
+    document.getElementById('traffic_volume').value = '1200';
+    document.getElementById('lat').value = '37.5665';
+    document.getElementById('lon').value = '126.9780';
+    document.getElementById('precipitation').value = '0.0';
+    document.getElementById('temperature').value = '22.5';
+    document.getElementById('data_source').value = 'TOPIS';
+    document.getElementById('collection_cycle').value = '5min';
+    updatePayload();
+  }
+
+  const roads = [
+    { id: 'road_001', name: '경부고속도로', district: '서초구', lat: 37.5665, lon: 126.9780 },
+    { id: 'road_002', name: '올림픽대로', district: '강동구', lat: 37.5219, lon: 127.1238 },
+    { id: 'road_003', name: '강변북로', district: '마포구', lat: 37.5547, lon: 126.9185 },
+    { id: 'road_004', name: '내부순환로', district: '성동구', lat: 37.5641, lon: 127.0370 },
+  ];
+  const weathers = ['맑음', '흐림', '비', '눈', '안개'];
+  const sources = ['TOPIS', 'NAVER', 'KAKAO', 'GPS'];
+
+  function randomize() {
+    const road = roads[Math.floor(Math.random() * roads.length)];
+    const congestion = Math.floor(Math.random() * 4);
+    const speed = congestion === 0 ? rand(80, 120) : congestion === 1 ? rand(40, 80) : congestion === 2 ? rand(15, 40) : rand(0, 15);
+
+    document.getElementById('timestamp').value = new Date().toISOString();
+    document.getElementById('road_id').value = road.id;
+    document.getElementById('road_name').value = road.name;
+    document.getElementById('district').value = road.district;
+    document.getElementById('speed').value = speed.toFixed(1);
+    document.getElementById('travel_time').value = rand(5, 40).toFixed(1);
+    document.getElementById('congestion_level').value = congestion;
+    document.getElementById('traffic_volume').value = Math.floor(rand(200, 2000));
+    document.getElementById('lat').value = (road.lat + (Math.random() - 0.5) * 0.01).toFixed(4);
+    document.getElementById('lon').value = (road.lon + (Math.random() - 0.5) * 0.01).toFixed(4);
+    document.getElementById('weather_status').value = weathers[Math.floor(Math.random() * weathers.length)];
+    document.getElementById('precipitation').value = rand(0, 5).toFixed(1);
+    document.getElementById('temperature').value = rand(5, 35).toFixed(1);
+    document.getElementById('data_source').value = sources[Math.floor(Math.random() * sources.length)];
+    updatePayload();
+  }
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  // 초기 payload 표시
+  updatePayload();
+</script>
+</body>
+</html>

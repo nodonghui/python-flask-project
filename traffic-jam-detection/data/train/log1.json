@@ -1,0 +1,30 @@
+{
+    "timestamp": "2022-07-10T00:00:00Z",
+    "road_id": "ROAD_001",
+    "road_name": "관평로176번길",
+    "district": "안양시",
+    
+  
+    "traffic_status": {
+        "speed": 45,
+        "travel_time": 180,
+        "congestion_level": 2,
+        "traffic_volume": 350
+    },
+  
+    "location": {
+        "lat": 37.3924,
+        "lon": 126.9619
+    },
+  
+    "weather": {
+        "status": "clear",
+        "precipitation": 0.0,
+        "temperature": 25.3
+    },
+  
+    "metadata": {
+        "data_source": "topis",
+        "collection_cycle": "5min"
+    }
+}
